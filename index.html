@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-estilo="romantico">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda con propósito 2027</title>
+<meta name="description" content="Tu día, tu calendario y tus notas, con mucho más guardado en Más. Simple y grande, sin rollo.">
+<meta name="theme-color" content="#b5547f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{var d=JSON.parse(localStorage.getItem("agendaSimpleV1")||"{}");document.documentElement.dataset.estilo=(d.ajustes&&d.ajustes.estilo)||"romantico";}catch(e){}</script>
+<!--
+  Agenda con propósito · PROTOTIPO SIMPLE (2026-12-21)
+  Pedido de Karla: la versión completa se sintió complicada, ventanas chicas,
+  demasiados módulos. v5 (2026-12-22): bienvenida AGENDA 2027 pastel al abrir (una vez al día). v4: Hoy estilo planner rosa con mes grande y próximos 7 días;
+  nada de dinero al frente, Finanzas solo en Más. Frases como tarjetita imagen.
+  No toca la agenda actual. Datos en localStorage (agendaSimpleV1), exportar/importar JSON.
+-->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fdf3f7;--card:#ffffff;--ink:#4a2b3a;--muted:#8a6a78;--accent:#b5547f;--accent-ink:#ffffff;
+  --soft:#fbe4ee;--gold:#c9a227;--line:#f0d3df;--ok:#2e7d5b;--warn:#b3261e;--shadow:0 4px 16px rgba(181,84,127,.12);
+}
+html[data-estilo="alegre"]{--bg:#fff7ef;--ink:#3d2c29;--muted:#8a736a;--accent:#e05d44;--soft:#ffe7dc;--gold:#0e9594;--line:#f3d9c8;--shadow:0 4px 16px rgba(224,93,68,.14)}
+html[data-estilo="sobrio"]{--bg:#f4f5f3;--ink:#2f3a3a;--muted:#6d7a78;--accent:#2f5d62;--soft:#e2eae7;--gold:#8a7a4a;--line:#d8dfdb;--shadow:0 4px 16px rgba(47,93,98,.12)}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;overflow-x:hidden}
+main{max-width:640px;margin:0 auto;padding:18px 16px 118px;min-width:0}
+h1{font-size:clamp(1.65rem,8.5vw,2.3rem);line-height:1.15;margin:.25em 0;overflow-wrap:anywhere;word-break:normal}
+h2{font-size:clamp(1.25rem,6vw,1.5rem);line-height:1.2;margin:0 0 .45em;overflow-wrap:anywhere;word-break:normal}
+h3{font-size:1.05rem;line-height:1.25;margin:0 0 .35em;overflow-wrap:anywhere;word-break:normal}
+p{margin:.3em 0;overflow-wrap:anywhere;word-break:normal}
+img{max-width:100%}
+.muted{color:var(--muted)}
+.big{font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 18px;margin:18px 0;box-shadow:var(--shadow);min-width:0;height:auto;overflow-wrap:anywhere;word-break:normal}
+.card.accent{background:var(--accent);color:var(--accent-ink);border:none}
+.card.accent .muted{color:rgba(255,255,255,.88)}
+.card.hero{background:linear-gradient(145deg,var(--soft),var(--card) 72%);border:2px solid var(--line)}
+.card.hero h2{font-size:clamp(1.45rem,7vw,1.8rem)}
+#fraseCanvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fondos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0}
+.fondos button{min-height:52px;border-radius:14px;border:3px solid var(--line);cursor:pointer;font-size:.72rem;font-weight:800;padding:4px;overflow-wrap:anywhere}
+.fondos button.on{border-color:var(--accent)}
+.money{font-size:clamp(1.7rem,9vw,2.3rem);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;min-height:56px;height:auto;padding:13px 14px;
+  border:none;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-size:1rem;line-height:1.25;font-weight:700;
+  cursor:pointer;text-align:center;text-decoration:none;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.btn.soft{background:var(--soft);color:var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:#fdecea;color:var(--warn)}
+.btn:active{transform:scale(.99)}
+.btnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0}
+.btnrow>*{min-width:0}
+input,textarea,select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:54px;padding:13px 14px;border:2px solid var(--line);border-radius:14px;
+  background:var(--card);color:var(--ink);font-size:16px;font-family:inherit;margin:6px 0 14px}
+textarea{min-height:104px;resize:vertical}
+label{font-weight:700;display:block;margin-top:8px;overflow-wrap:anywhere}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:5px;gap:5px;margin:14px 0;min-width:0}
+.seg button{flex:1 1 0;min-width:0;min-height:50px;height:auto;border:none;border-radius:11px;background:transparent;color:var(--ink);
+  font-size:clamp(.8rem,3.7vw,.95rem);line-height:1.2;font-weight:700;cursor:pointer;padding:7px 3px;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.seg button.on{background:var(--card);box-shadow:var(--shadow)}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:16px;margin:12px 0;cursor:pointer;box-shadow:var(--shadow);min-width:0;height:auto}
+.item .grow{flex:1 1 auto;min-width:0}
+.item .titulo{font-size:1.05rem;line-height:1.3;font-weight:700;overflow-wrap:anywhere;word-break:normal}
+.item.hecha .titulo{text-decoration:line-through;opacity:.55}
+.check{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--accent);background:var(--card);
+  font-size:1.2rem;color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.check.on{background:var(--accent);color:#fff}
+.pill{display:inline-block;max-width:100%;background:var(--soft);border-radius:999px;padding:4px 12px;font-size:.88rem;font-weight:700;margin:2px 4px 2px 0;overflow-wrap:anywhere}
+.pill.warn{background:#fdecea;color:var(--warn)}
+.pill.ok{background:#e3f2ea;color:var(--ok)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0;height:auto;overflow-wrap:anywhere;word-break:normal}
+.stat .num{font-size:clamp(1.15rem,6vw,1.5rem);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.stat .lab{color:var(--muted);font-size:.88rem;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);
+  padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:40}
+nav button{border:none;background:none;color:var(--muted);font-size:clamp(10px,3.1vw,13px);line-height:1.15;font-weight:700;cursor:pointer;
+  min-width:0;min-height:60px;height:auto;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;
+  overflow-wrap:anywhere;word-break:normal;white-space:normal;text-align:center}
+nav button .ico{font-size:1.35rem;line-height:1}
+nav button .lab{display:block;max-width:100%;overflow-wrap:anywhere}
+nav button.on{color:var(--accent);background:var(--soft)}
+.topbar{display:flex;align-items:center;gap:12px;margin:6px 0 8px;min-width:0}
+.topbar .grow{flex:1 1 auto;min-width:0}
+.topbar .back{flex:none;min-height:50px;padding:10px 14px;border-radius:13px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:.95rem;font-weight:700;cursor:pointer}
+.avatar{flex:none;width:78px;height:78px;border-radius:50%;background:var(--soft);display:flex;align-items:center;
+  justify-content:center;font-size:2.2rem;overflow:hidden;border:3px solid var(--line)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.sm{width:54px;height:54px;font-size:1.5rem}
+.calhead{display:flex;align-items:center;gap:8px;margin:12px 0;min-width:0}
+.calhead .tit{flex:1 1 auto;min-width:0;text-align:center;font-size:clamp(1rem,5.2vw,1.25rem);line-height:1.25;font-weight:800;text-transform:capitalize;overflow-wrap:anywhere;word-break:normal}
+.calhead button{flex:none;width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);
+  font-size:1.35rem;color:var(--ink);cursor:pointer;padding:0}
+.mesgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mesgrid .dow{text-align:center;font-weight:800;color:var(--muted);font-size:.8rem;padding:4px 0;min-width:0}
+.dia{min-height:56px;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:5px 2px;
+  cursor:pointer;text-align:center;font-size:.95rem;overflow:hidden;min-width:0}
+.dia.fuera{opacity:.35}
+.dia.hoy{border:3px solid var(--accent);font-weight:800}
+.dia .dots{font-size:.75rem;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.anogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.anogrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.minimes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 7px;box-shadow:var(--shadow);min-width:0}
+.minimes h3{text-align:center;text-transform:capitalize;cursor:pointer;font-size:.98rem;overflow-wrap:anywhere}
+.minigrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.minidia{text-align:center;font-size:.7rem;padding:3px 0;border-radius:6px;cursor:pointer;line-height:1.25;min-width:0;overflow:hidden}
+.minidia.hoy{background:var(--accent);color:#fff;font-weight:800}
+.minidia .st{display:block;font-size:.7rem;overflow:hidden;white-space:nowrap}
+.overlay{position:fixed;inset:0;background:rgba(40,20,30,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;overflow-x:hidden;border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));min-width:0}
+.sheet h2{margin-bottom:8px}
+.emojirow{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.emojirow button{flex:none;width:54px;height:54px;font-size:1.7rem;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;padding:0}
+.emojirow button.on{border-color:var(--accent);background:var(--soft)}
+.bar{height:16px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar>div{height:100%;background:var(--accent);border-radius:999px}
+input[type=range]{padding:0;border:none;min-height:46px}
+.entrada{text-align:center;padding-top:28px;min-width:0}
+.entrada .avatar{margin:0 auto;width:100px;height:100px;font-size:2.9rem}
+@media(max-width:360px){main{padding-left:13px;padding-right:13px}.card{padding:18px 15px}.item{padding:14px}.stat{padding:14px 12px}}
+#print{display:none}
+@media print{body{background:#fff}main,nav,.overlay{display:none!important}#print{display:block;padding:24px;font-size:12pt;color:#000}
+  #print h1{font-size:20pt}#print table{width:100%;border-collapse:collapse;margin:10px 0}
+  #print td,#print th{border:1px solid #bbb;padding:6px;text-align:left}}
+
+/* ===== v4 planner rosa ===== */
+main{max-width:760px}
+.planner{background:linear-gradient(180deg,#fff,#fff7fa);border:1px solid var(--line);border-radius:28px;padding:20px 16px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
+.planner .mesTit{font-size:clamp(1.9rem,9vw,2.6rem);font-weight:800;line-height:1.05;text-transform:capitalize;overflow-wrap:anywhere}
+.planner .mesTit span{color:var(--accent)}
+.planner .sub{color:var(--muted);font-size:.95rem;margin-top:4px}
+.seg.plannerSeg{border-radius:999px;background:#fdeef4}
+.seg.plannerSeg button{border-radius:999px;min-height:44px;font-size:clamp(.72rem,3.4vw,.92rem);padding:6px 2px}
+.seg.plannerSeg button.on{background:#3d2430;color:#fff;box-shadow:none}
+.mesgrid{gap:3px}
+.mesgrid .dow{font-size:clamp(.62rem,2.8vw,.8rem);letter-spacing:.02em;text-transform:uppercase}
+.dia{min-height:52px;border:none;background:transparent;border-radius:14px;font-size:clamp(.85rem,3.8vw,1rem);padding:6px 1px}
+.dia:hover{background:var(--soft)}
+.dia.hoy{background:var(--accent);color:#fff;border:none}
+.dia .dots{color:var(--accent);font-size:.8rem;letter-spacing:2px}
+.dia.hoy .dots{color:#fff}
+.prox h3{font-size:1.15rem}
+.proxItem{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);min-width:0;cursor:pointer}
+.proxItem:last-child{border-bottom:none}
+.proxItem .grow{flex:1 1 auto;min-width:0}
+.proxItem .hora{flex:none;color:var(--muted);font-weight:700;font-size:.88rem;text-align:right;max-width:38%;overflow-wrap:anywhere}
+.fab{position:fixed;right:18px;bottom:104px;width:62px;height:62px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:2rem;box-shadow:var(--shadow);cursor:pointer;z-index:41}
+.versionTag{text-align:center;color:var(--muted);font-size:.78rem;margin:10px 0 0}
+@media(min-width:900px){
+  main{margin-left:150px;margin-right:auto;padding-bottom:40px}
+  nav{left:0;right:auto;top:0;bottom:0;width:132px;display:flex;flex-direction:column;justify-content:center;gap:10px;border-top:none;border-right:1px solid var(--line);padding:20px 10px;background:linear-gradient(180deg,#fff,#fdeef4)}
+  nav button{min-height:76px;border-radius:18px 6px 6px 18px;background:var(--soft)}
+  nav button.on{background:var(--accent);color:#fff}
+  .fab{bottom:28px}
+}
+@media(max-width:360px){.planner{padding:16px 10px}.dia{min-height:48px}}
+
+/* ===== v5 bienvenida AGENDA 2027 ===== */
+.bienvenida{position:relative;text-align:center;padding:34px 14px 26px;border-radius:30px;overflow:hidden;cursor:pointer;
+  background:radial-gradient(circle at 12% 18%,#fde4ee 0 7px,transparent 8px),radial-gradient(circle at 88% 14%,#d8f0ee 0 6px,transparent 7px),
+  radial-gradient(circle at 82% 78%,#fff0c9 0 7px,transparent 8px),radial-gradient(circle at 10% 84%,#dff2df 0 6px,transparent 7px),
+  radial-gradient(circle at 72% 38%,#f9c9dc 0 4px,transparent 5px),radial-gradient(circle at 24% 58%,#bfe6e2 0 4px,transparent 5px),
+  linear-gradient(180deg,#fffaf2,#fdf0f5);border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+.bienvenida .bAgenda{font-size:clamp(2.6rem,15vw,4.6rem);font-weight:900;letter-spacing:.06em;line-height:1;color:#2b2126;overflow-wrap:anywhere}
+.bienvenida .bCon{font-size:clamp(1rem,5vw,1.3rem);font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.bienvenida .bAno{font-size:clamp(3.4rem,20vw,6rem);font-weight:900;line-height:1.02;letter-spacing:.02em}
+.bienvenida .bAno .n2{color:#ef9fbc}.bienvenida .bAno .n0{color:#7fcac4}.bienvenida .bAno .n2b{color:#f2c94c}.bienvenida .bAno .n7{color:#8fce9b}
+.bienvenida .bSub{font-size:clamp(1.05rem,5.5vw,1.35rem);color:var(--ink);margin:8px 0 22px}
+.bienvenida .btn{max-width:420px;margin:0 auto}
+.bienvenida .bNota{color:var(--muted);font-size:.88rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<div id="modal"></div>
+<div id="print"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+"use strict";
+/* ===== Datos ===== */
+const KEY="agendaSimpleV1";
+let db={perfil:{nombre:"",avatar:"🌸",foto:""},
+  ajustes:{estilo:"romantico",tipo:"fe",apartado:true,fraseFirma:true,fraseFooter:true},
+  actividades:[],stickers:[],notas:[],movimientos:[],diezmos:[],ofrendas:[],
+  ahorros:[],compras:[],pedidos:[],metas:[],recordatorios:[],animo:[],frases:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);
+  for(const k of Object.keys(db)){if(p[k]!==undefined)db[k]=p[k];}
+  db.perfil=Object.assign({nombre:"",avatar:"🌸",foto:""},p.perfil||{});
+  db.ajustes=Object.assign({estilo:"romantico",tipo:"fe",apartado:true,fraseFirma:true,fraseFooter:true},p.ajustes||{});
+}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dinero=n=>"$"+Number(n||0).toLocaleString("es-MX",{minimumFractionDigits:0,maximumFractionDigits:2});
+/* ===== Fechas ===== */
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function isoDe(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const hoyISO=()=>isoDe(new Date());
+function parseF(f){const[a,b,c]=String(f).split("-").map(Number);return new Date(a,(b||1)-1,c||1);}
+function sumarDias(f,n){const d=parseF(f);d.setDate(d.getDate()+n);return isoDe(d);}
+function fmtFecha(f){const d=parseF(f);return DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear();}
+function fmtCorta(f){const d=parseF(f);return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();}
+function fmtHora(h){if(!h)return"";let[hh,mm]=h.split(":").map(Number);const parte=hh<12?"de la mañana":hh<19?"de la tarde":"de la noche";
+  let h12=hh%12;if(h12===0)h12=12;return h12+":"+String(mm).padStart(2,"0")+" "+parte;}
+function lunesDe(f){const d=parseF(f);const dif=(d.getDay()+6)%7;d.setDate(d.getDate()-dif);return isoDe(d);}
+/* ===== Estado de pantalla ===== */
+let pantalla="entrada",seccion="hoy",masVista="menu";
+try{if(localStorage.getItem("agendaSimpleBienvenidaV1")===hoyISO())pantalla="app";}catch(e){}
+let calVista="mes",calFecha=hoyISO(),finPeriodo="mes",pedidoFiltro="todos";
+const esFe=()=>db.ajustes.tipo==="fe";
+const apartadoOn=()=>esFe()||db.ajustes.apartado;
+const labDiezmo=()=>esFe()?"Diezmo":"Apartado 10%";
+const labOfrenda=()=>esFe()?"Ofrendas":"Generosidad";
+/* ===== Finanzas (misma lógica probada: diezmo automático, balance, ahorro) ===== */
+function rangoPeriodo(p){const h=hoyISO();
+  if(p==="dia")return[h,h];
+  if(p==="semana"){const l=lunesDe(h);return[l,sumarDias(l,6)];}
+  if(p==="mes"){const d=parseF(h);return[isoDe(new Date(d.getFullYear(),d.getMonth(),1)),isoDe(new Date(d.getFullYear(),d.getMonth()+1,0))];}
+  return["0000-01-01","9999-12-31"];}
+const enRango=(f,r)=>f>=r[0]&&f<=r[1];
+function calcFin(periodo){
+  const r=rangoPeriodo(periodo||"total");
+  const mov=db.movimientos.filter(m=>enRango(m.fecha,r));
+  const ingresos=mov.filter(m=>m.tipo==="ingreso").reduce((s,m)=>s+ +m.monto,0);
+  const gastos=mov.filter(m=>m.tipo==="gasto").reduce((s,m)=>s+ +m.monto,0);
+  const diezmoCalc=apartadoOn()?Math.round(ingresos*0.10*100)/100:0;
+  const diezmoDado=db.diezmos.filter(x=>enRango(x.fecha,r)).reduce((s,x)=>s+ +x.monto,0);
+  const ofrendas=db.ofrendas.filter(x=>enRango(x.fecha,r)).reduce((s,x)=>s+ +x.monto,0);
+  const ahorro=db.ahorros.filter(x=>enRango(x.fecha,r)).reduce((s,x)=>s+(x.tipo==="apartar"?+x.monto:-x.monto),0);
+  const disponible=ingresos-gastos-diezmoDado-ofrendas;
+  return{ingresos,gastos,diezmoCalc,diezmoDado,porDar:Math.max(0,Math.round((diezmoCalc-diezmoDado)*100)/100),
+    ofrendas,ahorro,disponible,libre:disponible-ahorro};
+}
+const totalPedido=p=>(+p.precio||0)*(+p.cantidad||1);
+const saldoPedido=p=>Math.max(0,totalPedido(p)-(+p.anticipo||0));
+/* ===== Actividades y stickers ===== */
+const actsDe=f=>db.actividades.filter(a=>a.fecha===f).sort((a,b)=>(a.hora||"99").localeCompare(b.hora||"99"));
+function stickersDe(f){const d=parseF(f);return db.stickers.filter(s=>{
+  if(!s.anual)return s.fecha===f;
+  const o=parseF(s.fecha);let dia=o.getDate();
+  if(o.getMonth()===1&&dia===29&&d.getMonth()===1&&new Date(d.getFullYear(),1,29).getMonth()!==1)dia=28;
+  return o.getMonth()===d.getMonth()&&dia===d.getDate();});}
+function avatarHTML(cls){const p=db.perfil;
+  if(p.foto)return`<div class="avatar ${cls||""}"><img src="${p.foto}" alt="Mi foto"></div>`;
+  return`<div class="avatar ${cls||""}">${esc(p.avatar||"🌸")}</div>`;}
+/* ===== Navegación ===== */
+function entrar(sec){try{localStorage.setItem("agendaSimpleBienvenidaV1",hoyISO());}catch(e){}pantalla="app";seccion=sec||"hoy";render();window.scrollTo(0,0);}
+function verBienvenida(){pantalla="entrada";render();window.scrollTo(0,0);}
+function ir(sec){seccion=sec;if(sec==="mas")masVista="menu";render();window.scrollTo(0,0);}
+function irMas(v){seccion="mas";masVista=v;render();window.scrollTo(0,0);}
+const NAV=[["hoy","🏠","Hoy"],["calendario","🗓️","Calendario"],["notas","📝","Notas"],["mas","☰","Más"]];
+function render(){
+  document.documentElement.dataset.estilo=db.ajustes.estilo;
+  const nav=document.getElementById("nav");
+  if(pantalla==="entrada"){nav.hidden=true;document.getElementById("app").innerHTML=vEntrada();return;}
+  nav.hidden=false;
+  nav.innerHTML=NAV.map(([s,ico,lab])=>`<button class="${seccion===s?"on":""}" onclick="ir('${s}')"><span class="ico">${ico}</span><span class="lab">${lab}</span></button>`).join("");
+  const vistas={hoy:vHoy,calendario:vCalendario,notas:vNotas,mas:vMas};
+  document.getElementById("app").innerHTML=vistas[seccion]();
+  if(seccion==="mas"&&masVista==="frases")dibujarFrase();
+}
+function vEntrada(){
+  const nombre=db.perfil.nombre;
+  return`<div class="bienvenida" onclick="entrar('hoy')" role="button" aria-label="Entrar a Agenda con propósito 2027">
+  <div class="bAgenda">AGENDA</div>
+  <div class="bCon">con propósito</div>
+  <div class="bAno"><span class="n2">2</span><span class="n0">0</span><span class="n2b">2</span><span class="n7">7</span></div>
+  <p class="bSub">${nombre?"Hola, "+esc(nombre)+". ":""}tu día con propósito 🌸</p>
+  <button class="btn" onclick="event.stopPropagation();entrar('hoy')">Entrar a mi agenda</button>
+  <p class="bNota">Toca en cualquier parte para continuar · Sin contraseña, todo se guarda en este celular</p>
+  </div>
+  <p class="versionTag">Agenda con propósito 2027 · v5 para probar</p>`;
+}
+function setTipo(t){db.ajustes.tipo=t;save();render();}
+function setEstilo(e){db.ajustes.estilo=e;save();render();}
+/* ===== HOY ===== */
+function itemActividad(a){
+  return`<div class="item ${a.hecha?"hecha":""}">
+    <button class="check ${a.hecha?"on":""}" onclick="toggleActividad('${a.id}')" aria-label="Marcar hecha">${a.hecha?"✓":""}</button>
+    <div class="grow" onclick="formActividad('${a.id}')">
+      <div class="titulo">${esc(a.titulo)}</div>
+      <div class="muted">${fmtCorta(a.fecha)}${a.hora?" · "+fmtHora(a.hora):""}${a.nota?" · "+esc(a.nota):""}</div>
+    </div></div>`;
+}
+function segPlanner(){
+  return`<div class="seg plannerSeg">${[["ano","Año"],["mes","Mes"],["semana","Semana"],["dia","Día"]].map(([v,l])=>
+    `<button class="${calVista===v?"on":""}" onclick="calVista='${v}';seccion='calendario';render()">${l}</button>`).join("")}
+    <button onclick="calFecha=hoyISO();calVista='mes';render()">Hoy</button></div>`;
+}
+function proximos7(){
+  const h=hoyISO(),fin=sumarDias(h,6);
+  const acts=db.actividades.filter(a=>a.fecha>=h&&a.fecha<=fin)
+    .sort((a,b)=>(a.fecha+(a.hora||"99")).localeCompare(b.fecha+(b.hora||"99")));
+  if(!acts.length)return`<p class="muted big">Nada anotado en los próximos 7 días. Semana tranquila 🌿</p>`;
+  return acts.map(a=>`<div class="proxItem" onclick="formActividad('${a.id}')">
+    <button class="check ${a.hecha?"on":""}" onclick="event.stopPropagation();toggleActividad('${a.id}')" aria-label="Marcar hecha">${a.hecha?"✓":""}</button>
+    <div class="grow"><div class="titulo" style="font-weight:700;overflow-wrap:anywhere;${a.hecha?"text-decoration:line-through;opacity:.55":""}">${esc(a.titulo)}</div>
+    <div class="muted" style="text-transform:capitalize">${a.fecha===h?"Hoy":fmtFecha(a.fecha)}</div></div>
+    <div class="hora">${a.hora?fmtHora(a.hora):""}</div></div>`).join("");
+}
+function vHoy(){
+  const h=hoyISO(),d=parseF(calFecha);
+  const hora=new Date().getHours();
+  const saludo=hora<12?"Buenos días":hora<19?"Buenas tardes":"Buenas noches";
+  return`<div class="topbar">${avatarHTML("sm")}<div class="grow">
+    <div class="muted">${saludo} ✨</div>
+    <h2 style="margin:0">Hola${db.perfil.nombre?", "+esc(db.perfil.nombre):""} 🌸</h2>
+    <div class="muted" style="text-transform:capitalize">${fmtFecha(h)}</div></div></div>
+
+  <div class="planner">
+    <div class="calhead" style="margin-top:0"><div class="grow" style="flex:1 1 auto;min-width:0">
+      <div class="mesTit">${MESES[d.getMonth()]} <span>${d.getFullYear()}</span></div>
+      <div class="sub">Toca un día para entrar 🌸</div></div>
+      <button onclick="moverCal(-1)" aria-label="Mes anterior">‹</button>
+      <button onclick="moverCal(1)" aria-label="Mes siguiente">›</button></div>
+    ${segPlanner()}
+    ${calMes(calFecha,true)}
+  </div>
+
+  <div class="card prox"><h3>✨ Próximos 7 días</h3>
+    ${proximos7()}
+    <button class="btn" onclick="formActividad(null,'${h}')" style="margin-top:14px">＋ Agregar actividad</button>
+  </div>
+
+  <div class="card"><h2>Anotar rápido</h2>
+    <textarea id="notaRapida" placeholder="Escribe aquí lo que no quieres olvidar…"></textarea>
+    <button class="btn" onclick="guardarNotaRapida()">Guardar nota</button>
+  </div>
+  <button class="fab" onclick="formActividad(null,'${h}')" aria-label="Agregar actividad">＋</button>
+  <p class="versionTag">Agenda con propósito 2027 · v5 para probar</p>`;
+}
+function guardarNotaRapida(){const t=document.getElementById("notaRapida").value.trim();if(!t)return;
+  db.notas.unshift({id:uid(),titulo:"",texto:t,fecha:hoyISO()});save();render();}
+function toggleActividad(id){const a=db.actividades.find(x=>x.id===id);if(a){a.hecha=!a.hecha;save();render();}}
+/* ===== CALENDARIO ===== */
+function moverCal(n){const d=parseF(calFecha);
+  if(calVista==="dia")d.setDate(d.getDate()+n);
+  else if(calVista==="semana")d.setDate(d.getDate()+7*n);
+  else if(calVista==="mes")d.setMonth(d.getMonth()+n);
+  else d.setFullYear(d.getFullYear()+n);
+  calFecha=isoDe(d);render();}
+function verDia(f){calFecha=f;calVista="dia";render();}
+function tituloCal(){const d=parseF(calFecha);
+  if(calVista==="dia")return fmtFecha(calFecha);
+  if(calVista==="semana"){const l=lunesDe(calFecha);return fmtCorta(l)+" al "+fmtCorta(sumarDias(l,6));}
+  if(calVista==="mes")return MESES[d.getMonth()]+" "+d.getFullYear();
+  return String(d.getFullYear());}
+function vCalendario(){
+  let cuerpo="";
+  if(calVista==="dia")cuerpo=calDia(calFecha);
+  else if(calVista==="semana"){const l=lunesDe(calFecha);
+    cuerpo=Array.from({length:7},(_,i)=>sumarDias(l,i)).map(f=>{
+      const acts=actsDe(f),sts=stickersDe(f);
+      return`<div class="card"><h3 style="text-transform:capitalize">${fmtFecha(f)} ${sts.map(s=>esc(s.emoji)).join(" ")}</h3>
+      ${acts.length?acts.map(itemActividad).join(""):`<p class="muted">Sin actividades</p>`}
+      <button class="btn soft" onclick="formActividad(null,'${f}')">＋ Agregar</button></div>`;}).join("");}
+  else if(calVista==="mes")cuerpo=calMes(calFecha,true);
+  else{const y=parseF(calFecha).getFullYear();
+    cuerpo=`<div class="anogrid">${Array.from({length:12},(_,m)=>calMiniMes(y,m)).join("")}</div>
+    <p class="muted" style="text-align:center;margin-top:14px">Toca un día para verlo, o el nombre del mes para abrirlo.</p>`;}
+  return`<h2>Calendario</h2>
+  ${segPlanner()}
+  <div class="calhead"><button onclick="moverCal(-1)" aria-label="Anterior">‹</button>
+    <div class="tit">${tituloCal()}</div>
+    <button onclick="moverCal(1)" aria-label="Siguiente">›</button></div>
+  <div class="btnrow"><button class="btn soft" onclick="calFecha=hoyISO();render()">Hoy</button>
+    <button class="btn soft" onclick="formSticker(null,'${calFecha}')">⭐ Fecha importante</button></div>
+  ${cuerpo}
+  <div class="card"><label>Ir a una fecha</label>
+    <input type="date" value="${calFecha}" onchange="if(this.value)verDia(this.value)"></div>`;
+}
+function calDia(f){
+  const acts=actsDe(f),sts=stickersDe(f);
+  return`${sts.map(s=>`<div class="item" onclick="formSticker('${s.id}')"><div class="grow">
+    <div class="titulo">${esc(s.emoji)} ${esc(s.texto||"Fecha especial")}</div>
+    <div class="muted">${fmtCorta(f)}${s.anual?" · cada año":""}</div></div></div>`).join("")}
+  ${acts.length?acts.map(itemActividad).join(""):`<div class="card"><p class="big muted">Sin actividades este día.</p></div>`}
+  <button class="btn" onclick="formActividad(null,'${f}')">＋ Agregar actividad</button>`;
+}
+function calMes(f,grande){
+  const d=parseF(f),y=d.getFullYear(),m=d.getMonth();
+  const primero=new Date(y,m,1),inicio=lunesDe(isoDe(primero));
+  let celdas=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(x=>`<div class="dow">${x}</div>`).join("");
+  for(let i=0;i<42;i++){const fecha=sumarDias(inicio,i),fd=parseF(fecha);
+    const acts=actsDe(fecha),sts=stickersDe(fecha);
+    celdas+=`<div class="dia ${fd.getMonth()!==m?"fuera":""} ${fecha===hoyISO()?"hoy":""}" onclick="verDia('${fecha}')">
+      <div>${fd.getDate()}</div>
+      <div class="dots">${sts.map(s=>esc(s.emoji)).join("")}${acts.length?"•".repeat(Math.min(3,acts.length)):""}</div></div>`;}
+  return`<div class="mesgrid">${celdas}</div>`;
+}
+function calMiniMes(y,m){
+  const primero=new Date(y,m,1),inicio=lunesDe(isoDe(primero));
+  let celdas="";
+  for(let i=0;i<42;i++){const fecha=sumarDias(inicio,i),fd=parseF(fecha);
+    if(fd.getMonth()!==m){celdas+=`<div class="minidia"></div>`;continue;}
+    const sts=stickersDe(fecha);
+    celdas+=`<div class="minidia ${fecha===hoyISO()?"hoy":""}" onclick="verDia('${fecha}')">${fd.getDate()}${sts.length?`<span class="st">${sts.map(s=>esc(s.emoji)).join("")}</span>`:""}</div>`;}
+  return`<div class="minimes"><h3 onclick="calFecha='${isoDe(primero)}';calVista='mes';render()">${MESES[m]}</h3>
+    <div class="minigrid">${celdas}</div></div>`;
+}
+/* ===== FINANZAS ===== */
+function vFinanzas(){
+  const fin=calcFin(finPeriodo),tot=calcFin("total");
+  const r=rangoPeriodo(finPeriodo);
+  const movs=db.movimientos.filter(m=>enRango(m.fecha,r)).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,30);
+  const entregas=db.diezmos.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,10);
+  return`${cabeceraMas("Finanzas")}
+  <div class="seg">${[["dia","Hoy"],["semana","Semana"],["mes","Mes"],["total","Total"]].map(([v,l])=>
+    `<button class="${finPeriodo===v?"on":""}" onclick="finPeriodo='${v}';render()">${l}</button>`).join("")}</div>
+
+  <div class="card accent"><div class="muted">Dinero libre (total)</div>
+    <div class="money">${dinero(tot.libre)}</div>
+    <div class="muted">Ingresos − gastos − ${labDiezmo().toLowerCase()} dado − ${labOfrenda().toLowerCase()} − ahorro guardado</div></div>
+
+  <div class="grid2">
+    <div class="stat"><div class="lab">Ingresos</div><div class="num">${dinero(fin.ingresos)}</div></div>
+    <div class="stat"><div class="lab">Gastos</div><div class="num">${dinero(fin.gastos)}</div></div>
+    ${apartadoOn()?`<div class="stat"><div class="lab">${labDiezmo()} por dar</div><div class="num">${dinero(fin.porDar)}</div>
+      <div class="muted">Calculado ${dinero(fin.diezmoCalc)} · ya diste ${dinero(fin.diezmoDado)}</div></div>`:""}
+    <div class="stat"><div class="lab">Ahorro guardado</div><div class="num">${dinero(tot.ahorro)}</div></div>
+  </div>
+  ${apartadoOn()&&tot.porDar>0?`<p class="big" style="margin-top:14px">Si apartas todo tu ${labDiezmo().toLowerCase()}, te quedan libres <strong>${dinero(tot.libre-tot.porDar)}</strong>.</p>`:""}
+
+  <div class="btnrow">
+    <button class="btn" onclick="formMovimiento('ingreso')">＋ Ingreso</button>
+    <button class="btn soft" onclick="formMovimiento('gasto')">＋ Gasto</button>
+  </div>
+  <div class="btnrow">
+    ${apartadoOn()?`<button class="btn soft" onclick="formDiezmo()">Entregar ${labDiezmo().toLowerCase()}</button>`:""}
+    <button class="btn soft" onclick="formOfrenda()">＋ ${labOfrenda()}</button>
+  </div>
+  <div class="btnrow">
+    <button class="btn ghost" onclick="formAhorro()">🐷 Ahorro</button>
+    <button class="btn ghost" onclick="irMas('compras')">🛒 Compras</button>
+  </div>
+  ${!apartadoOn()?`<div class="card"><p class="big">¿Quieres apartar el 10% de tus ingresos?</p>
+    <button class="btn soft" onclick="db.ajustes.apartado=true;save();render()">Sí, apartar el 10%</button></div>`:""}
+
+  <div class="card"><h3>Movimientos</h3>
+  ${movs.length?movs.map(m=>`<div class="item" onclick="formMovimiento('${m.tipo}','${m.id}')">
+    <div class="grow"><div class="titulo">${m.tipo==="ingreso"?"＋":"−"} ${dinero(m.monto)} · ${esc(m.concepto||(m.tipo==="ingreso"?"Ingreso":"Gasto"))}</div>
+    <div class="muted">${fmtCorta(m.fecha)}${m.fuente?" · "+esc(m.fuente):""}${apartadoOn()&&m.tipo==="ingreso"?" · "+labDiezmo()+" "+dinero(Math.round(m.monto*10)/100):""}</div></div></div>`).join("")
+    :`<p class="muted big">Todavía no hay movimientos en este periodo.</p>`}
+  </div>
+
+  ${apartadoOn()&&entregas.length?`<div class="card"><h3>${labDiezmo()} que ya diste</h3>
+    ${entregas.map(x=>`<div class="item" onclick="formDiezmo('${x.id}')"><div class="grow">
+      <div class="titulo">${dinero(x.monto)}</div>
+      <div class="muted">${fmtCorta(x.fecha)}${x.nota?" · "+esc(x.nota):""}</div></div></div>`).join("")}</div>`:""}`;
+}
+/* ===== NOTAS ===== */
+function vNotas(){
+  return`<h2>Notas</h2>
+  <button class="btn" onclick="formNota()">＋ Nueva nota</button>
+  <input type="search" id="buscaNota" placeholder="🔎 Buscar en mis notas…" oninput="pintarNotas()" style="margin-top:16px">
+  <div id="listaNotas">${htmlNotas("")}</div>`;
+}
+function htmlNotas(q){
+  q=(q||"").toLowerCase();
+  const lista=db.notas.filter(n=>!q||(n.titulo+" "+n.texto).toLowerCase().includes(q))
+    .slice().sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(!lista.length)return`<div class="card"><p class="big muted">${q?"No encontré notas con eso.":"Todavía no tienes notas. Anota lo que quieras, como en papel 📝"}</p></div>`;
+  return lista.map(n=>`<div class="item" onclick="formNota('${n.id}')"><div class="grow">
+    ${n.titulo?`<div class="titulo">${esc(n.titulo)}</div>`:""}
+    <div class="big" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.texto)}</div>
+    <div class="muted">${fmtCorta(n.fecha)}</div></div></div>`).join("");
+}
+function pintarNotas(){const el=document.getElementById("listaNotas");
+  if(el)el.innerHTML=htmlNotas(document.getElementById("buscaNota").value);}
+/* ===== MÁS ===== */
+function vMas(){
+  if(masVista==="finanzas")return vFinanzas();
+  if(masVista==="pedidos")return vPedidos();
+  if(masVista==="metas")return vMetas();
+  if(masVista==="recordatorios")return vRecordatorios();
+  if(masVista==="compras")return vCompras();
+  if(masVista==="animo")return vAnimo();
+  if(masVista==="frases")return vFrases();
+  if(masVista==="ajustes")return vAjustes();
+  const porCobrar=db.pedidos.filter(p=>p.estado!=="cobrado"&&p.estado!=="cancelado").reduce((s,p)=>s+saldoPedido(p),0);
+  const finMas=calcFin("total");
+  const filas=[["finanzas","💰","Finanzas","Libre "+dinero(finMas.libre)+(apartadoOn()?" · "+labDiezmo()+" por dar "+dinero(finMas.porDar):"")],
+    ["pedidos","🛍️","Pedidos y trabajo",porCobrar>0?"Por cobrar "+dinero(porCobrar):""],
+    ["compras","🛒","Compras",""],["metas","🎯","Metas",""],["recordatorios","🔔","Recordatorios",""],
+    ["animo","😊","Ánimo",""],["frases","💌","Frases para compartir",""],["ajustes","⚙️","Ajustes y respaldo",""]];
+  return`<h2>Más</h2><p class="muted big">Aquí vive todo lo demás: finanzas, pedidos, metas y tus tarjetitas. Sin estorbar tu día.</p>
+  ${filas.map(([v,ico,lab,extra])=>`<div class="item" onclick="irMas('${v}')">
+    <div style="flex:none;font-size:1.7rem;line-height:1.2">${ico}</div><div class="grow">
+    <div class="titulo">${lab}</div>${extra?`<div class="muted">${extra}</div>`:""}</div>
+    <div style="flex:none;font-size:1.5rem;color:var(--muted)">›</div></div>`).join("")}
+  <button class="btn ghost" onclick="pantalla='entrada';render()">← Volver al inicio</button>`;
+}
+function cabeceraMas(titulo){return`<div class="topbar"><button class="back" onclick="irMas('menu')">← Más</button>
+  <h2 style="margin:0">${titulo}</h2></div>`;}
+function vPedidos(){
+  const lista=db.pedidos.filter(p=>pedidoFiltro==="todos"||p.estado===pedidoFiltro)
+    .slice().sort((a,b)=>(a.entrega||"9999").localeCompare(b.entrega||"9999"));
+  const porCobrar=db.pedidos.filter(p=>p.estado!=="cobrado"&&p.estado!=="cancelado").reduce((s,p)=>s+saldoPedido(p),0);
+  const cobradoMes=db.pedidos.filter(p=>p.estado==="cobrado").reduce((s,p)=>s+totalPedido(p),0);
+  return`${cabeceraMas("Pedidos y trabajo")}
+  <div class="grid2"><div class="stat"><div class="lab">Por cobrar</div><div class="num">${dinero(porCobrar)}</div></div>
+  <div class="stat"><div class="lab">Cobrado</div><div class="num">${dinero(cobradoMes)}</div></div></div>
+  <div style="height:12px"></div>
+  <button class="btn" onclick="formPedido()">＋ Nuevo pedido</button>
+  <div class="seg">${[["todos","Todos"],["pendiente","Pendientes"],["entregado","Entregados"],["cobrado","Cobrados"]].map(([v,l])=>
+    `<button class="${pedidoFiltro===v?"on":""}" onclick="pedidoFiltro='${v}';render()">${l}</button>`).join("")}</div>
+  ${lista.length?lista.map(p=>`<div class="item" onclick="formPedido('${p.id}')"><div class="grow">
+    <div class="titulo">${esc(p.cliente)} · ${esc(p.producto)}</div>
+    <div class="muted">Total ${dinero(totalPedido(p))} · Anticipo ${dinero(p.anticipo)} · <strong>Saldo ${dinero(saldoPedido(p))}</strong></div>
+    <div>${p.entrega?`<span class="pill">Entrega ${fmtCorta(p.entrega)}</span>`:""}
+    <span class="pill ${p.estado==="cobrado"?"ok":""}">${esc(p.estado)}</span></div></div></div>`).join("")
+    :`<div class="card"><p class="big muted">No hay pedidos aquí todavía.</p></div>`}`;
+}
+function vCompras(){
+  const lista=db.compras.slice().sort((a,b)=>(a.comprado?1:0)-(b.comprado?1:0));
+  const estimado=db.compras.filter(c=>!c.comprado).reduce((s,c)=>s+(+c.precio||0)*(+c.cantidad||1),0);
+  return`${cabeceraMas("Compras")}
+  <div class="card"><p class="big">Por comprar: <strong>${dinero(estimado)}</strong> estimado.<br>
+  <span class="muted">Al marcar comprado, se anota solo en Finanzas.</span></p>
+  <button class="btn" onclick="formCompra()">＋ Agregar a la lista</button></div>
+  ${lista.length?lista.map(c=>`<div class="item ${c.comprado?"hecha":""}">
+    <button class="check ${c.comprado?"on":""}" onclick="toggleCompra('${c.id}')">${c.comprado?"✓":""}</button>
+    <div class="grow" onclick="formCompra('${c.id}')"><div class="titulo">${esc(c.producto)}</div>
+    <div class="muted">${c.cantidad||1} × ${dinero(c.precio)} = ${dinero((+c.precio||0)*(+c.cantidad||1))}</div></div></div>`).join("")
+    :`<div class="card"><p class="big muted">Tu lista está vacía.</p></div>`}`;
+}
+function vMetas(){
+  return`${cabeceraMas("Metas")}
+  <button class="btn" onclick="formMeta()">＋ Nueva meta</button><div style="height:8px"></div>
+  ${db.metas.length?db.metas.map(m=>`<div class="card">
+    <div class="titulo" style="font-size:1.2rem;font-weight:800" onclick="formMeta('${m.id}')">🎯 ${esc(m.titulo)}</div>
+    ${m.fecha?`<div class="muted">Para el ${fmtCorta(m.fecha)}</div>`:""}
+    <div class="bar"><div style="width:${m.avance||0}%"></div></div>
+    <label>Avance: ${m.avance||0}%</label>
+    <input type="range" min="0" max="100" step="5" value="${m.avance||0}"
+      onchange="setAvance('${m.id}',this.value)"></div>`).join("")
+    :`<div class="card"><p class="big muted">Una meta a la vez, sin prisa 🌸</p></div>`}`;
+}
+function setAvance(id,v){const m=db.metas.find(x=>x.id===id);if(m){m.avance=+v;save();render();}}
+function vRecordatorios(){
+  const lista=db.recordatorios.slice().sort((a,b)=>((a.fecha+(a.hora||""))).localeCompare(b.fecha+(b.hora||"")));
+  return`${cabeceraMas("Recordatorios")}
+  <div class="card"><p class="big">Los avisos suenan cuando la agenda está abierta o instalada en tu pantalla de inicio, con tu permiso.</p>
+  <div class="btnrow"><button class="btn soft" onclick="activarAvisos()">🔔 Activar avisos</button>
+  <button class="btn ghost" onclick="probarAviso()">Probar aviso</button></div>
+  <button class="btn" onclick="formRecordatorio()">＋ Nuevo recordatorio</button></div>
+  ${lista.length?lista.map(r=>`<div class="item ${r.hecho?"hecha":""}">
+    <button class="check ${r.hecho?"on":""}" onclick="toggleRecordatorio('${r.id}')">${r.hecho?"✓":""}</button>
+    <div class="grow" onclick="formRecordatorio('${r.id}')"><div class="titulo">${esc(r.texto)}</div>
+    <div class="muted" style="text-transform:capitalize">${fmtFecha(r.fecha)}${r.hora?", "+fmtHora(r.hora):""}</div></div></div>`).join("")
+    :`<div class="card"><p class="big muted">Sin recordatorios.</p></div>`}`;
+}
+function toggleRecordatorio(id){const r=db.recordatorios.find(x=>x.id===id);if(r){r.hecho=!r.hecho;save();render();}}
+const ANIMO=[["😭","Muy mal"],["😢","Triste"],["😟","Ansiosa"],["😩","Cansada"],["😐","Regular"],["🙂","Bien"],["😌","En paz"],["😊","Alegre"],["🤩","Excelente"]];
+function vAnimo(){
+  const l=lunesDe(hoyISO()),sem=db.animo.filter(a=>a.fecha>=l&&a.fecha<=sumarDias(l,6));
+  const conteo={};sem.forEach(a=>conteo[a.emoji]=(conteo[a.emoji]||0)+1);
+  return`${cabeceraMas("Ánimo")}
+  <div class="card"><h3>¿Cómo estás hoy?</h3><p class="muted">Toca un emoji, sin números ni rollo.</p>
+  <div class="emojirow">${ANIMO.map(([e,l])=>`<button onclick="registrarAnimo('${e}','${l}')" title="${l}">${e}</button>`).join("")}</div></div>
+  <div class="card"><h3>Esta semana</h3>
+  ${sem.length?Object.entries(conteo).sort((a,b)=>b[1]-a[1]).map(([e,n])=>
+    `<p class="big">${e} × ${n}</p>`).join(""):`<p class="muted big">Todavía nada esta semana.</p>`}</div>`;
+}
+function registrarAnimo(emoji,etiqueta){db.animo.push({id:uid(),fecha:hoyISO(),emoji,etiqueta});save();render();}
+/* ===== Frases bonitas como tarjetita imagen (Canvas) ===== */
+const FONDOS=[
+ ["cerezo","Cerezo suave","#fdeef4","#f7c9da","#5a2d42"],
+ ["primavera","Primavera","#eef7e8","#cfe8c0","#33512e"],
+ ["verano","Verano cálido","#fff3d6","#ffd9a0","#6b4214"],
+ ["otono","Otoño nostálgico","#f7e8d8","#e3b98d","#5c3a22"],
+ ["invierno","Invierno tranquilo","#e8f0f7","#bfd4e6","#2c4356"],
+ ["gris","Día gris","#eceff1","#c3ccd1","#37474f"],
+ ["noche","Noche de calma","#2b3350","#4a5578","#f5f0e6"],
+ ["amanecer","Amanecer","#ffe9e0","#ffc4a8","#6d3428"],
+ ["lavanda","Lavanda","#f0eaf8","#d3c2ec","#46335e"],
+ ["oceano","Océano tranquilo","#e0f2f1","#a8d8d5","#1f4d4a"],
+ ["dorado","Dorado suave","#fbf3d9","#ecd9a0","#5e4a12"],
+ ["liso","Liso simple","#ffffff","#f3ecef","#4a2b3a"]];
+const LETRAS=[
+ ["elegante","Elegante",'Georgia,"Times New Roman",serif'],
+ ["redonda","Redonda",'system-ui,-apple-system,"Segoe UI",sans-serif'],
+ ["clasica","Clásica",'"Palatino Linotype",Palatino,Georgia,serif']];
+const FRASE_EMOJIS=["","🌷","🕊️","⭐","🦋","🌻","☀️","🌙","💛","🙏","🌿"];
+let fraseCfg={fondo:"cerezo",letra:"elegante",emoji:"",formato:"cuadrado",tamano:100};
+let fraseActual={texto:"",para:"",hash:""};
+function vFrases(){
+  const guardadas=db.frases||[];
+  return`${cabeceraMas("Frases para compartir")}
+  <div class="card"><h3>Tu tarjetita 💌</h3>
+  <p class="muted">Escribe algo bonito, mírala aquí mismo y descárgala o envíala como imagen.</p>
+  <canvas id="fraseCanvas" width="1080" height="1080" aria-label="Vista previa de tu tarjetita"></canvas>
+  <label>Tu frase</label>
+  <textarea id="fraseTexto" placeholder="Escribe algo bonito para alguien…" oninput="dibujarFrase()">${esc(fraseActual.texto)}</textarea>
+  <label>Para quién (si quieres)</label>
+  <input id="frasePara" placeholder="Ej. Para ti, mamá" value="${esc(fraseActual.para)}" oninput="dibujarFrase()">
+  <label>Hashtag (si quieres)</label>
+  <input id="fraseHash" placeholder="#xoxo" value="${esc(fraseActual.hash)}" oninput="dibujarFrase()">
+  <div class="btnrow">
+    <button class="btn soft" onclick="agregarHash('#xoxo')">#xoxo</button>
+    <button class="btn soft" onclick="agregarHash('#AgendaConPropósito')">#AgendaConPropósito</button>
+  </div>
+  <label>Fondo</label>
+  <div class="fondos">${FONDOS.map(([id,nom,c1,c2])=>
+    `<button id="fondo-${id}" class="${fraseCfg.fondo===id?"on":""}" style="background:linear-gradient(145deg,${c1},${c2})" onclick="setFraseCfg('fondo','${id}')">${nom}</button>`).join("")}</div>
+  <label>Letra</label>
+  <div class="seg">${LETRAS.map(([id,nom])=>
+    `<button class="${fraseCfg.letra===id?"on":""}" onclick="setFraseCfg('letra','${id}')">${nom}</button>`).join("")}</div>
+  <label>Dibujito (opcional)</label>
+  <div class="emojirow">${FRASE_EMOJIS.map(e=>
+    `<button class="${fraseCfg.emoji===e?"on":""}" onclick="setFraseCfg('emoji','${e}')" aria-label="${e?"Emoji "+e:"Sin emoji"}">${e||"∅"}</button>`).join("")}</div>
+  <label>Tamaño de la letra</label>
+  <input type="range" min="70" max="130" step="5" value="${fraseCfg.tamano}" oninput="fraseCfg.tamano=+this.value;dibujarFrase()">
+  <label>Forma de la tarjetita</label>
+  <div class="seg">
+    <button class="${fraseCfg.formato==="cuadrado"?"on":""}" onclick="setFraseCfg('formato','cuadrado')">Cuadrada</button>
+    <button class="${fraseCfg.formato==="vertical"?"on":""}" onclick="setFraseCfg('formato','vertical')">Vertical</button>
+  </div>
+  <label><input type="checkbox" id="fraseFirma" ${db.ajustes.fraseFirma?"checked":""} onchange="dibujarFrase()" style="width:auto;min-height:0;transform:scale(1.5);margin-right:10px">
+  Firmar con mi nombre${db.perfil.nombre?" ("+esc(db.perfil.nombre)+")":""}</label>
+  <label><input type="checkbox" id="fraseFooter" ${db.ajustes.fraseFooter?"checked":""} onchange="dibujarFrase()" style="width:auto;min-height:0;transform:scale(1.5);margin-right:10px">
+  Pie discreto “🌸 Agenda con propósito”</label>
+  <div style="height:16px"></div>
+  <button class="btn" onclick="compartirFraseImagen()">💌 Enviar tarjetita</button>
+  <div style="height:10px"></div>
+  <button class="btn soft" onclick="descargarFrase()">⬇️ Descargar imagen PNG</button>
+  <div style="height:10px"></div>
+  <div class="btnrow">
+    <button class="btn ghost" onclick="copiarFrase()">Copiar texto</button>
+    <button class="btn ghost" onclick="guardarFrase()">Guardar frase</button>
+  </div></div>
+  ${guardadas.length?`<div class="card"><h3>Mis frases guardadas</h3>
+    ${guardadas.map(f=>`<div class="item"><div class="grow" onclick="usarFrase('${f.id}')">
+      <div class="titulo">${esc(f.texto)}</div><div class="muted">${fmtCorta(f.fecha)} · toca para usarla</div></div>
+      <button class="check" onclick="borrarFrase('${f.id}')" aria-label="Borrar frase">✕</button></div>`).join("")}</div>`:""}
+  `;
+}
+function setFraseCfg(k,v){datosFrase();fraseCfg[k]=v;render();}
+function agregarHash(h){const el=document.getElementById("fraseHash");
+  if(el&&!el.value.includes(h))el.value=(el.value.trim()?el.value.trim()+" ":"")+h;
+  dibujarFrase();}
+function datosFrase(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value.trim():"";};
+  const firmaEl=document.getElementById("fraseFirma"),footerEl=document.getElementById("fraseFooter");
+  if(firmaEl)db.ajustes.fraseFirma=firmaEl.checked;
+  if(footerEl)db.ajustes.fraseFooter=footerEl.checked;
+  save();
+  if(document.getElementById("fraseTexto"))fraseActual={texto:g("fraseTexto"),para:g("frasePara"),hash:g("fraseHash")};
+  return{texto:fraseActual.texto,para:fraseActual.para,hash:fraseActual.hash,
+    firma:db.ajustes.fraseFirma?(db.perfil.nombre||""):"",
+    footer:db.ajustes.fraseFooter};}
+function envolverTexto(ctx,texto,maxAncho){
+  const lineas=[];
+  for(const parrafo of String(texto).split("\n")){
+    const palabras=parrafo.split(/\s+/).filter(Boolean);
+    if(!palabras.length){lineas.push("");continue;}
+    let linea="";
+    for(const pal of palabras){
+      const prueba=linea?linea+" "+pal:pal;
+      if(ctx.measureText(prueba).width<=maxAncho||!linea)linea=prueba;
+      else{lineas.push(linea);linea=pal;}}
+    if(linea)lineas.push(linea);}
+  return lineas;}
+function dibujarFrase(){
+  const cv=document.getElementById("fraseCanvas");if(!cv)return null;
+  const vertical=fraseCfg.formato==="vertical";
+  const W=1080,H=vertical?1920:1080;
+  if(cv.width!==W)cv.width=W;
+  if(cv.height!==H)cv.height=H;
+  const ctx=cv.getContext("2d");
+  const fondo=FONDOS.find(f=>f[0]===fraseCfg.fondo)||FONDOS[0];
+  const letra=LETRAS.find(l=>l[0]===fraseCfg.letra)||LETRAS[0];
+  const d=datosFrase();
+  const grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,fondo[2]);grad.addColorStop(1,fondo[3]);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=fondo[4];ctx.globalAlpha=.35;ctx.lineWidth=4;
+  ctx.strokeRect(48,48,W-96,H-96);ctx.globalAlpha=1;
+  ctx.fillStyle=fondo[4];ctx.textAlign="center";ctx.textBaseline="middle";
+  const maxAncho=W-220;
+  const bloques=[];
+  if(fraseCfg.emoji)bloques.push({txt:fraseCfg.emoji,tam:110,fuente:'"Segoe UI Emoji","Apple Color Emoji",sans-serif',alto:130});
+  if(d.para)bloques.push({txt:d.para,tam:52,fuente:letra[2],alto:72,italica:true});
+  const texto=d.texto||"Escribe tu frase bonita aquí 💌";
+  let tamFrase=Math.round((texto.length>140?54:texto.length>80?64:76)*fraseCfg.tamano/100);
+  let lineas=[];
+  while(tamFrase>30){
+    ctx.font=tamFrase+"px "+letra[2];
+    lineas=envolverTexto(ctx,texto,maxAncho);
+    if(lineas.length*tamFrase*1.3<=H*0.52)break;
+    tamFrase-=6;}
+  bloques.push({lineas,tam:tamFrase,fuente:letra[2],alto:lineas.length*tamFrase*1.3});
+  if(d.hash)bloques.push({txt:d.hash,tam:46,fuente:letra[2],alto:66});
+  if(d.firma)bloques.push({txt:"— "+d.firma,tam:48,fuente:letra[2],alto:68,italica:true});
+  const altoTotal=bloques.reduce((s,b)=>s+b.alto,0)+(bloques.length-1)*34;
+  let y=(H-altoTotal)/2;
+  for(const b of bloques){
+    ctx.font=(b.italica?"italic ":"")+b.tam+"px "+b.fuente;
+    if(b.lineas){let ly=y+b.tam*0.65;
+      for(const ln of b.lineas){ctx.fillText(ln,W/2,ly,maxAncho);ly+=b.tam*1.3;}}
+    else ctx.fillText(b.txt,W/2,y+b.alto/2,maxAncho);
+    y+=b.alto+34;}
+  if(d.footer){ctx.font='34px system-ui,sans-serif';ctx.globalAlpha=.75;
+    ctx.textAlign="right";ctx.fillText("🌸 Agenda con propósito",W-84,H-84);
+    ctx.globalAlpha=1;ctx.textAlign="center";}
+  return cv;}
+function textoFrase(){const d=datosFrase();
+  let t=[d.para,d.texto,d.hash].filter(Boolean).join("\n\n");
+  if(d.footer&&t)t+="\n\nHecho con Agenda con propósito 🌸";
+  return t;}
+function blobFrase(){return new Promise(res=>{
+  const cv=dibujarFrase();if(!cv)return res(null);
+  cv.toBlob(b=>res(b),"image/png");});}
+async function descargarFrase(){const d=datosFrase();if(!d.texto){alert("Escribe tu frase primero 💌");return;}
+  const blob=await blobFrase();if(!blob)return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="tarjetita-agenda-con-proposito.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+async function compartirFraseImagen(){const d=datosFrase();if(!d.texto){alert("Escribe tu frase primero 💌");return;}
+  const blob=await blobFrase();
+  if(blob&&navigator.share&&navigator.canShare){
+    const file=new File([blob],"tarjetita-agenda-con-proposito.png",{type:"image/png"});
+    if(navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],text:textoFrase()});return;}catch(e){if(e&&e.name==="AbortError")return;}}}
+  await descargarFrase();
+  alert("Te descargué la tarjetita 💌 Ábrela y envíala por WhatsApp o donde quieras.");}
+async function copiarFrase(){const t=textoFrase();if(!t){alert("Escribe tu frase primero 💌");return;}
+  await navigator.clipboard.writeText(t);alert("Frase copiada 💌");}
+function guardarFrase(){const d=datosFrase();if(!d.texto){alert("Escribe tu frase primero 💌");return;}
+  db.frases=db.frases||[];
+  db.frases.unshift({id:uid(),texto:d.texto,para:d.para,hash:d.hash,fecha:hoyISO(),
+    fondo:fraseCfg.fondo,letra:fraseCfg.letra,emoji:fraseCfg.emoji,formato:fraseCfg.formato});
+  save();render();}
+function usarFrase(id){const f=(db.frases||[]).find(x=>x.id===id);if(!f)return;
+  fraseCfg={fondo:f.fondo||"cerezo",letra:f.letra||"elegante",emoji:f.emoji||"",
+    formato:f.formato||"cuadrado",tamano:100};
+  fraseActual={texto:f.texto,para:f.para||"",hash:f.hash||""};
+  render();}
+function borrarFrase(id){db.frases=(db.frases||[]).filter(x=>x.id!==id);save();render();}
+
+function vAjustes(){
+  return`${cabeceraMas("Ajustes")}
+  <div class="card"><div class="topbar">${avatarHTML("sm")}
+    <div class="grow"><h3 style="margin:0">${esc(db.perfil.nombre||"Mi agenda")}</h3>
+    <div class="muted">${esFe()?"Mujer de fe":"General"} · estilo ${esc(db.ajustes.estilo)}</div></div></div>
+    <button class="btn soft" onclick="formPerfil()">📷 Mi foto y mi nombre</button><div style="height:10px"></div>
+    <button class="btn ghost" onclick="verBienvenida()">🌸 Ver bienvenida</button></div>
+  <div class="card"><h3>Estilo</h3><div class="seg">
+    ${[["romantico","🌸 Romántico"],["alegre","☀️ Alegre"],["sobrio","🌿 Sobrio"]].map(([v,l])=>
+      `<button class="${db.ajustes.estilo===v?"on":""}" onclick="setEstilo('${v}')">${l}</button>`).join("")}</div>
+    <h3>Tipo de agenda</h3><div class="seg">
+      <button class="${esFe()?"on":""}" onclick="setTipo('fe')">Mujer de fe</button>
+      <button class="${!esFe()?"on":""}" onclick="setTipo('general')">General</button></div>
+    ${!esFe()?`<button class="btn soft" onclick="db.ajustes.apartado=!db.ajustes.apartado;save();render()">
+      Apartar el 10%: ${db.ajustes.apartado?"sí ✓":"no"}</button>`:""}
+    <p class="muted">Cambiar de tipo no borra nada de lo anotado.</p></div>
+  <div class="card"><h3>Compartir y guardar</h3>
+    <button class="btn soft" onclick="descargarPDF()">📄 Descargar PDF</button><div style="height:10px"></div>
+    <button class="btn soft" onclick="compartirResumen()">💌 Compartir resumen</button><div style="height:10px"></div>
+    <button class="btn ghost" onclick="exportar()">Guardar respaldo</button><div style="height:10px"></div>
+    <button class="btn ghost" onclick="document.getElementById('importFile').click()">Restaurar respaldo</button>
+    <p class="muted">Tus datos viven en este celular. El respaldo te sirve si cambias de teléfono.</p></div>`;
+}
+/* ===== Formularios grandes (hoja completa, no ventanitas) ===== */
+function modal(html){document.getElementById("modal").innerHTML=
+  `<div class="overlay" onclick="if(event.target===this)cerrarModal()"><div class="sheet">${html}</div></div>`;}
+function cerrarModal(){document.getElementById("modal").innerHTML="";}
+const val=id=>document.getElementById(id).value;
+const num=id=>parseFloat(String(val(id)).replace(",","."))||0;
+function botonesForm(guardar,borrar){
+  return`<div style="height:16px"></div><button class="btn" onclick="${guardar}">Guardar</button>
+  <div style="height:10px"></div><button class="btn ghost" onclick="cerrarModal()">Cancelar</button>
+  ${borrar?`<div style="height:10px"></div><button class="btn danger" onclick="${borrar}">Eliminar</button>`:""}`;}
+function formActividad(id,fecha){
+  const a=id?db.actividades.find(x=>x.id===id):null;
+  modal(`<h2>${a?"Editar actividad":"Nueva actividad"}</h2>
+  <label>¿Qué vas a hacer?</label><input id="f-titulo" value="${esc(a?.titulo||"")}" placeholder="Ej. Servicio en la iglesia">
+  <label>Día</label><input type="date" id="f-fecha" value="${a?.fecha||fecha||hoyISO()}">
+  <label>Hora (si tiene)</label><input type="time" id="f-hora" value="${a?.hora||""}">
+  <label>Nota</label><input id="f-nota" value="${esc(a?.nota||"")}" placeholder="Uniforme, lugar, lo que sea">
+  ${botonesForm(`guardarActividad('${id||""}')`,a?`borrarDe('actividades','${id}')`:"")}`);
+}
+function guardarActividad(id){const titulo=val("f-titulo").trim();if(!titulo){alert("Escribe qué vas a hacer 🌸");return;}
+  const datos={titulo,fecha:val("f-fecha")||hoyISO(),hora:val("f-hora"),nota:val("f-nota").trim()};
+  if(id)Object.assign(db.actividades.find(x=>x.id===id),datos);
+  else db.actividades.push({id:uid(),hecha:false,...datos});
+  calFecha=datos.fecha;save();cerrarModal();render();}
+const STICKERS=["🎂","❤️","⭐","💰","🛍️","✈️","🎓","🌸","🙏","💒","🏥","📚","🎁","🌙"];
+let stickerEmoji="⭐";
+function formSticker(id,fecha){
+  const s=id?db.stickers.find(x=>x.id===id):null;stickerEmoji=s?.emoji||"⭐";
+  modal(`<h2>Fecha importante</h2>
+  <label>Elige un dibujito</label>
+  <div class="emojirow" id="stRow">${STICKERS.map(e=>
+    `<button class="${e===stickerEmoji?"on":""}" onclick="stickerEmoji='${e}';document.querySelectorAll('#stRow button').forEach(b=>b.classList.toggle('on',b.textContent==='${e}'))">${e}</button>`).join("")}</div>
+  <label>¿Qué se celebra?</label><input id="f-texto" value="${esc(s?.texto||"")}" placeholder="Cumpleaños de mamá">
+  <label>Día</label><input type="date" id="f-fecha" value="${s?.fecha||fecha||hoyISO()}">
+  <label><input type="checkbox" id="f-anual" ${s?.anual?"checked":""} style="width:auto;min-height:0;transform:scale(1.5);margin-right:10px">Se repite cada año</label>
+  ${botonesForm(`guardarSticker('${id||""}')`,s?`borrarDe('stickers','${id}')`:"")}`);
+}
+function guardarSticker(id){const datos={emoji:stickerEmoji,texto:val("f-texto").trim(),
+  fecha:val("f-fecha")||hoyISO(),anual:document.getElementById("f-anual").checked};
+  if(id)Object.assign(db.stickers.find(x=>x.id===id),datos);
+  else db.stickers.push({id:uid(),...datos});
+  save();cerrarModal();render();}
+function formNota(id){const n=id?db.notas.find(x=>x.id===id):null;
+  modal(`<h2>${n?"Editar nota":"Nueva nota"}</h2>
+  <label>Título (si quieres)</label><input id="f-titulo" value="${esc(n?.titulo||"")}">
+  <label>Nota</label><textarea id="f-texto" style="min-height:180px">${esc(n?.texto||"")}</textarea>
+  ${botonesForm(`guardarNota('${id||""}')`,n?`borrarDe('notas','${id}')`:"")}`);}
+function guardarNota(id){const texto=val("f-texto").trim();if(!texto){alert("Escribe tu nota 📝");return;}
+  const datos={titulo:val("f-titulo").trim(),texto};
+  if(id)Object.assign(db.notas.find(x=>x.id===id),datos);
+  else db.notas.unshift({id:uid(),fecha:hoyISO(),...datos});
+  save();cerrarModal();render();}
+function formMovimiento(tipo,id){const m=id?db.movimientos.find(x=>x.id===id):null;
+  modal(`<h2>${tipo==="ingreso"?"Ingreso":"Gasto"}</h2>
+  <label>Cantidad $</label><input id="f-monto" type="number" inputmode="decimal" min="0" step="any" value="${m?.monto||""}"
+    oninput="document.getElementById('diezmoVivo').textContent='${apartadoOn()&&tipo==="ingreso"?"":""}'+(this.value? ' ${labDiezmo()} automático: $'+(Math.round(this.value*10)/100):'')">
+  ${apartadoOn()&&tipo==="ingreso"?`<p class="big" id="diezmoVivo">${m?labDiezmo()+" automático: "+dinero(Math.round(m.monto*10)/100):""}</p>`:`<p id="diezmoVivo"></p>`}
+  <label>¿De qué es?</label><input id="f-concepto" value="${esc(m?.concepto||"")}" placeholder="${tipo==="ingreso"?"Ej. Apoyo de papás":"Ej. Mercado"}">
+  <label>${tipo==="ingreso"?"¿De dónde vino?":"¿Dónde?"}</label>
+  <input id="f-fuente" list="fuentes" value="${esc(m?.fuente||"")}">
+  <datalist id="fuentes"><option value="Papás"><option value="Esposo"><option value="Ingreso propio"><option value="Trabajo"><option value="Negocio"><option value="Otro"></datalist>
+  <label>Día</label><input type="date" id="f-fecha" value="${m?.fecha||hoyISO()}">
+  ${botonesForm(`guardarMovimiento('${tipo}','${id||""}')`,m?`borrarMovimiento('${id}')`:"")}`);}
+function guardarMovimiento(tipo,id){const monto=num("f-monto");if(monto<=0){alert("Escribe la cantidad 💰");return;}
+  const datos={tipo,monto,concepto:val("f-concepto").trim(),fuente:val("f-fuente").trim(),fecha:val("f-fecha")||hoyISO()};
+  if(id){const m=db.movimientos.find(x=>x.id===id);Object.assign(m,datos);
+    if(m.pedidoId){const p=db.pedidos.find(x=>x.id===m.pedidoId);if(p&&p.estado!=="cobrado")db.movimientos=db.movimientos.filter(x=>x.id!==id);}}
+  else db.movimientos.push({id:uid(),...datos});
+  save();cerrarModal();render();}
+function borrarMovimiento(id){const m=db.movimientos.find(x=>x.id===id);
+  if(m?.compraId){const c=db.compras.find(x=>x.id===m.compraId);if(c)c.comprado=false;}
+  if(m?.pedidoId){const p=db.pedidos.find(x=>x.id===m.pedidoId);if(p){p.estado="entregado";p.ingresoId="";}}
+  db.movimientos=db.movimientos.filter(x=>x.id!==id);save();cerrarModal();render();}
+function formDiezmo(id){const x=id?db.diezmos.find(v=>v.id===id):null;const fin=calcFin("total");
+  modal(`<h2>Entregar ${labDiezmo().toLowerCase()}</h2>
+  <p class="big muted">Por dar: <strong>${dinero(fin.porDar)}</strong>. Puedes dar una parte y luego lo demás.</p>
+  <label>Cantidad $</label><input id="f-monto" type="number" inputmode="decimal" min="0" step="any" value="${x?.monto||fin.porDar||""}">
+  <label>Día</label><input type="date" id="f-fecha" value="${x?.fecha||hoyISO()}">
+  <label>Nota</label><input id="f-nota" value="${esc(x?.nota||"")}" placeholder="Ej. Diezmo de la semana">
+  ${botonesForm(`guardarSimple('diezmos','${id||""}')`,x?`borrarDe('diezmos','${id}')`:"")}`);}
+function formOfrenda(id){const x=id?db.ofrendas.find(v=>v.id===id):null;
+  modal(`<h2>${labOfrenda()}</h2>
+  <label>Cantidad $</label><input id="f-monto" type="number" inputmode="decimal" min="0" step="any" value="${x?.monto||""}">
+  <label>Día</label><input type="date" id="f-fecha" value="${x?.fecha||hoyISO()}">
+  <label>Nota</label><input id="f-nota" value="${esc(x?.nota||"")}">
+  ${botonesForm(`guardarSimple('ofrendas','${id||""}')`,x?`borrarDe('ofrendas','${id}')`:"")}`);}
+function guardarSimple(coleccion,id){const monto=num("f-monto");if(monto<=0){alert("Escribe la cantidad 💰");return;}
+  const datos={monto,fecha:val("f-fecha")||hoyISO(),nota:val("f-nota").trim()};
+  if(id)Object.assign(db[coleccion].find(x=>x.id===id),datos);
+  else db[coleccion].push({id:uid(),...datos});
+  save();cerrarModal();render();}
+function formAhorro(){const tot=calcFin("total");
+  modal(`<h2>🐷 Ahorro</h2><p class="big muted">Guardado: <strong>${dinero(tot.ahorro)}</strong></p>
+  <label>¿Qué quieres hacer?</label>
+  <select id="f-tipo"><option value="apartar">Apartar para ahorrar</option><option value="retirar">Sacar de mi ahorro</option></select>
+  <label>Cantidad $</label><input id="f-monto" type="number" inputmode="decimal" min="0" step="any">
+  <label>Día</label><input type="date" id="f-fecha" value="${hoyISO()}">
+  <label>¿Para qué?</label><input id="f-nota" placeholder="Ej. Aniversario de la iglesia">
+  ${botonesForm("guardarAhorro()","")}`);}
+function guardarAhorro(){const monto=num("f-monto");if(monto<=0){alert("Escribe la cantidad 🐷");return;}
+  db.ahorros.push({id:uid(),tipo:val("f-tipo"),monto,fecha:val("f-fecha")||hoyISO(),nota:val("f-nota").trim()});
+  save();cerrarModal();render();}
+function formCompra(id){const c=id?db.compras.find(x=>x.id===id):null;
+  modal(`<h2>${c?"Editar compra":"Agregar compra"}</h2>
+  <label>¿Qué necesitas?</label><input id="f-producto" value="${esc(c?.producto||"")}">
+  <label>Cantidad</label><input id="f-cantidad" type="number" inputmode="decimal" min="0" step="any" value="${c?.cantidad||1}">
+  <label>Precio $ (cada uno)</label><input id="f-precio" type="number" inputmode="decimal" min="0" step="any" value="${c?.precio||""}">
+  ${botonesForm(`guardarCompra('${id||""}')`,c?`borrarCompra('${id}')`:"")}`);}
+function sincronizarCompra(c){
+  db.movimientos=db.movimientos.filter(m=>m.compraId!==c.id);
+  if(c.comprado)db.movimientos.push({id:uid(),tipo:"gasto",monto:(+c.precio||0)*(+c.cantidad||1),
+    concepto:"Compra: "+c.producto,fuente:"",fecha:c.fechaCompra||hoyISO(),compraId:c.id});}
+function guardarCompra(id){const producto=val("f-producto").trim();if(!producto){alert("Escribe qué necesitas 🛒");return;}
+  const datos={producto,cantidad:num("f-cantidad")||1,precio:num("f-precio")};
+  let c;if(id){c=db.compras.find(x=>x.id===id);Object.assign(c,datos);}
+  else{c={id:uid(),comprado:false,...datos};db.compras.push(c);}
+  sincronizarCompra(c);save();cerrarModal();render();}
+function toggleCompra(id){const c=db.compras.find(x=>x.id===id);if(!c)return;
+  c.comprado=!c.comprado;c.fechaCompra=hoyISO();sincronizarCompra(c);save();render();}
+function borrarCompra(id){db.movimientos=db.movimientos.filter(m=>m.compraId!==id);
+  db.compras=db.compras.filter(c=>c.id!==id);save();cerrarModal();render();}
+function formPedido(id){const p=id?db.pedidos.find(x=>x.id===id):null;
+  modal(`<h2>${p?"Editar pedido":"Nuevo pedido"}</h2>
+  <label>Cliente</label><input id="f-cliente" value="${esc(p?.cliente||"")}">
+  <label>Producto o trabajo</label><input id="f-producto" value="${esc(p?.producto||"")}">
+  <label>Cantidad</label><input id="f-cantidad" type="number" inputmode="decimal" min="0" step="any" value="${p?.cantidad||1}">
+  <label>Precio $ (cada uno)</label><input id="f-precio" type="number" inputmode="decimal" min="0" step="any" value="${p?.precio||""}">
+  <label>Anticipo $</label><input id="f-anticipo" type="number" inputmode="decimal" min="0" step="any" value="${p?.anticipo||0}">
+  <label>Entrega</label><input type="date" id="f-entrega" value="${p?.entrega||""}">
+  <label>Estado</label><select id="f-estado">
+    ${["pendiente","entregado","cobrado","cancelado"].map(e=>`<option ${p?.estado===e?"selected":""}>${e}</option>`).join("")}</select>
+  <label>Nota</label><input id="f-nota" value="${esc(p?.nota||"")}">
+  <p class="muted">Al marcarlo cobrado, entra solo como ingreso en Finanzas.</p>
+  ${botonesForm(`guardarPedido('${id||""}')`,p?`borrarPedido('${id}')`:"")}`);}
+function sincronizarPedido(p){
+  db.movimientos=db.movimientos.filter(m=>m.pedidoId!==p.id);
+  if(p.estado==="cobrado"){const ing={id:uid(),tipo:"ingreso",monto:totalPedido(p),
+    concepto:"Pedido: "+p.cliente+" · "+p.producto,fuente:"Trabajo",fecha:hoyISO(),pedidoId:p.id};
+    db.movimientos.push(ing);p.ingresoId=ing.id;}else p.ingresoId="";}
+function guardarPedido(id){const cliente=val("f-cliente").trim();if(!cliente){alert("Escribe el cliente 🛍️");return;}
+  const datos={cliente,producto:val("f-producto").trim(),cantidad:num("f-cantidad")||1,precio:num("f-precio"),
+    anticipo:num("f-anticipo"),entrega:val("f-entrega"),estado:val("f-estado"),nota:val("f-nota").trim()};
+  let p;if(id){p=db.pedidos.find(x=>x.id===id);Object.assign(p,datos);}
+  else{p={id:uid(),...datos};db.pedidos.push(p);}
+  sincronizarPedido(p);save();cerrarModal();render();}
+function borrarPedido(id){db.movimientos=db.movimientos.filter(m=>m.pedidoId!==id);
+  db.pedidos=db.pedidos.filter(p=>p.id!==id);save();cerrarModal();render();}
+function formMeta(id){const m=id?db.metas.find(x=>x.id===id):null;
+  modal(`<h2>${m?"Editar meta":"Nueva meta"}</h2>
+  <label>Tu meta</label><input id="f-titulo" value="${esc(m?.titulo||"")}" placeholder="Ej. Ahorrar para diciembre">
+  <label>¿Para cuándo?</label><input type="date" id="f-fecha" value="${m?.fecha||""}">
+  ${botonesForm(`guardarMeta('${id||""}')`,m?`borrarDe('metas','${id}')`:"")}`);}
+function guardarMeta(id){const titulo=val("f-titulo").trim();if(!titulo){alert("Escribe tu meta 🎯");return;}
+  const datos={titulo,fecha:val("f-fecha")};
+  if(id)Object.assign(db.metas.find(x=>x.id===id),datos);
+  else db.metas.push({id:uid(),avance:0,...datos});
+  save();cerrarModal();render();}
+function formRecordatorio(id){const r=id?db.recordatorios.find(x=>x.id===id):null;
+  modal(`<h2>${r?"Editar recordatorio":"Nuevo recordatorio"}</h2>
+  <label>¿Qué te recuerdo?</label><input id="f-texto" value="${esc(r?.texto||"")}">
+  <label>Día</label><input type="date" id="f-fecha" value="${r?.fecha||hoyISO()}">
+  <label>Hora</label><input type="time" id="f-hora" value="${r?.hora||"09:00"}">
+  ${botonesForm(`guardarRecordatorio('${id||""}')`,r?`borrarDe('recordatorios','${id}')`:"")}`);}
+function guardarRecordatorio(id){const texto=val("f-texto").trim();if(!texto){alert("Escribe el recordatorio 🔔");return;}
+  const datos={texto,fecha:val("f-fecha")||hoyISO(),hora:val("f-hora"),hecho:false,avisado:false};
+  if(id)Object.assign(db.recordatorios.find(x=>x.id===id),datos);
+  else db.recordatorios.push({id:uid(),...datos});
+  save();cerrarModal();render();}
+function borrarDe(coleccion,id){db[coleccion]=db[coleccion].filter(x=>x.id!==id);save();cerrarModal();render();}
+const AVATARES=["🌸","🕊️","🌿","⭐","🦋","🌻","🌷","☀️","🌙","💛","🙏","👑"];
+let avatarSel=db.perfil.avatar||"🌸";
+function formPerfil(){avatarSel=db.perfil.avatar||"🌸";
+  modal(`<h2>Mi foto y mi nombre</h2>
+  <div style="text-align:center">${avatarHTML()}</div>
+  <label>Tu nombre</label><input id="f-nombre" value="${esc(db.perfil.nombre)}" placeholder="¿Cómo te llamas?">
+  <label style="display:block"><span class="btn soft">📷 Elegir mi foto</span>
+    <input type="file" accept="image/*,.heic,.heif" style="position:absolute;opacity:0;width:1px;height:1px"
+      onchange="cargarFoto(this)"></label>
+  <label>O elige un dibujito</label>
+  <div class="emojirow" id="avRow">${AVATARES.map(e=>
+    `<button class="${e===avatarSel?"on":""}" onclick="avatarSel='${e}';document.querySelectorAll('#avRow button').forEach(b=>b.classList.toggle('on',b.textContent==='${e}'))">${e}</button>`).join("")}</div>
+  ${db.perfil.foto?`<button class="btn ghost" onclick="db.perfil.foto='';save();formPerfil()">Quitar foto</button>`:""}
+  ${botonesForm("guardarPerfil()","")}`);}
+function guardarPerfil(){db.perfil.nombre=val("f-nombre").trim();db.perfil.avatar=avatarSel;
+  save();cerrarModal();render();}
+function cargarFoto(input){const file=input.files&&input.files[0];if(!file)return;
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{const c=document.createElement("canvas");const lado=Math.min(img.width,img.height);
+    c.width=c.height=256;const ctx=c.getContext("2d");
+    ctx.drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,256,256);
+    db.perfil.foto=c.toDataURL("image/jpeg",0.85);save();URL.revokeObjectURL(url);formPerfil();};
+  img.onerror=()=>alert("No pude abrir esa foto, prueba con otra 📷");
+  img.src=url;}
+/* ===== Avisos, PDF, compartir, respaldo ===== */
+async function activarAvisos(){if(!("Notification" in window)){alert("Este navegador no permite avisos.");return;}
+  const p=await Notification.requestPermission();
+  alert(p==="granted"?"Avisos activados 🔔 Te aviso cuando la agenda esté abierta o instalada.":"Sin permiso no puedo avisarte. Puedes activarlo en los ajustes del navegador.");}
+function probarAviso(){if("Notification" in window&&Notification.permission==="granted")
+    new Notification("Agenda con propósito 🌸",{body:"Así se verá tu aviso. ¡Funciona!",icon:"icon-192.png"});
+  else alert("Primero toca “Activar avisos” 🔔");}
+function revisarRecordatorios(){if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const ahora=new Date(),h=hoyISO(),hora=ahora.toTimeString().slice(0,5);let cambio=false;
+  for(const r of db.recordatorios){if(!r.hecho&&!r.avisado&&r.fecha===h&&r.hora&&r.hora<=hora){
+    new Notification("🔔 "+r.texto,{body:"Recordatorio de tu agenda",icon:"icon-192.png"});
+    r.avisado=true;cambio=true;}}
+  if(cambio)save();}
+setInterval(revisarRecordatorios,30000);
+function resumenTexto(){const fin=calcFin("total"),h=hoyISO();
+  const acts=actsDe(h).map(a=>"• "+a.titulo+(a.hora?" ("+fmtHora(a.hora)+")":"")).join("\n")||"Sin actividades";
+  return`Agenda con propósito 🌸\n${fmtFecha(h)}\n\nHoy:\n${acts}\n\nDinero libre: ${dinero(fin.libre)}`+
+    (apartadoOn()?`\n${labDiezmo()} por dar: ${dinero(fin.porDar)}`:"");}
+async function compartirResumen(){const t=resumenTexto();
+  if(navigator.share){try{await navigator.share({text:t});}catch(e){}}
+  else{await navigator.clipboard.writeText(t);alert("Resumen copiado 💌");}}
+function descargarPDF(){const fin=calcFin("total");
+  const filas=db.actividades.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(-60)
+    .map(a=>`<tr><td>${fmtCorta(a.fecha)}</td><td>${a.hora?fmtHora(a.hora):""}</td><td>${esc(a.titulo)}</td></tr>`).join("");
+  const pedidos=db.pedidos.filter(p=>p.estado!=="cancelado")
+    .map(p=>`<tr><td>${esc(p.cliente)}</td><td>${esc(p.producto)}</td><td>${dinero(totalPedido(p))}</td><td>${dinero(saldoPedido(p))}</td><td>${esc(p.estado)}</td></tr>`).join("");
+  document.getElementById("print").innerHTML=`<h1>Agenda con propósito 🌸</h1>
+  <p>${esc(db.perfil.nombre)} · Descargado el ${fmtFecha(hoyISO())}</p>
+  <h2>Finanzas</h2><table><tr><th>Ingresos</th><th>Gastos</th><th>${labDiezmo()} dado</th><th>${labDiezmo()} por dar</th><th>${labOfrenda()}</th><th>Ahorro</th><th>Libre</th></tr>
+  <tr><td>${dinero(fin.ingresos)}</td><td>${dinero(fin.gastos)}</td><td>${dinero(fin.diezmoDado)}</td><td>${dinero(fin.porDar)}</td><td>${dinero(fin.ofrendas)}</td><td>${dinero(fin.ahorro)}</td><td>${dinero(fin.libre)}</td></tr></table>
+  <h2>Actividades</h2><table><tr><th>Día</th><th>Hora</th><th>Actividad</th></tr>${filas||"<tr><td colspan=3>Sin actividades</td></tr>"}</table>
+  <h2>Pedidos</h2><table><tr><th>Cliente</th><th>Producto</th><th>Total</th><th>Saldo</th><th>Estado</th></tr>${pedidos||"<tr><td colspan=5>Sin pedidos</td></tr>"}</table>
+  <h2>Notas</h2>${db.notas.map(n=>`<p><strong>${esc(n.titulo)}</strong> ${esc(n.texto)} <em>${fmtCorta(n.fecha)}</em></p>`).join("")||"<p>Sin notas</p>"}`;
+  window.print();}
+function exportar(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="agenda-simple-respaldo.json";a.click();URL.revokeObjectURL(a.href);}
+document.getElementById("importFile").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(t=>{try{const p=JSON.parse(t);
+    for(const k of Object.keys(db)){if(p[k]!==undefined)db[k]=p[k];}
+    save();render();alert("Respaldo restaurado 🌸");
+  }catch(err){alert("Ese archivo no es un respaldo válido.");}});
+  e.target.value="";});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});}
+render();
+</script>
+</body>
+</html>
